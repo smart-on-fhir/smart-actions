@@ -1,0 +1,81 @@
+name: Cumulus Linting Template
+
+on:
+  workflow_call:
+    inputs:
+      PYTHON_VERSION:
+        required: false
+        type: string
+        default: '3.13'
+      SHOULD_LINT_PYTHON:
+        required: false
+        type: boolean
+        default: true
+      SHOULD_LINT_SQL:
+        required: false
+        type: boolean
+        default: false
+      SHOULD_RUN_PYLINT:
+        required: false
+        type: boolean
+        default: false
+      PYLINT_PATHS:
+        description: list of paths to pylint, separated by spaces.
+        required: false
+        type: string
+        default: '.'
+      PYLINT_PYTHONPATH:
+        description: PYTHONPATH for pylint.
+        required: false
+        type: string
+        default: ''
+
+jobs:
+  python-lint:
+    if: inputs.SHOULD_LINT_PYTHON
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ inputs.PYTHON_VERSION }}
+      - name: Install linters
+        run: |
+          python -m pip install --upgrade pip
+          pip install "." --group dev
+      - name: Run ruff
+        if: success() || failure() # still run ruff if above checks fails
+        run: |
+          ruff check
+          ruff format --check
+      
+      - name: Validate import rules with pylint
+        if: (success() || failure()) && inputs.SHOULD_RUN_PYLINT
+        env:
+          PYTHONPATH: ${{ inputs.PYLINT_PYTHONPATH }}
+          PYLINT_PATHS: ${{ inputs.PYLINT_PATHS }}
+        run: >-
+          uv run pylint $PYLINT_PATHS
+          --recursive=y
+          --load-plugins=pylint_google_style_guide_imports_enforcing
+          --disable=all
+          --enable=only-importing-modules-is-allowed
+      
+
+  sql-lint:
+    if: inputs.SHOULD_LINT_SQL
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ inputs.PYTHON_VERSION }}
+      - name: Install linters
+        run: |
+          python -m pip install --upgrade pip
+          pip install "." --group dev
+      - name: Run sqlfluff on jinja templates
+        run: |
+          sqlfluff lint
