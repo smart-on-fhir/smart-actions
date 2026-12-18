@@ -36,19 +36,17 @@ jobs:
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
         with:
           python-version: ${{ inputs.PYTHON_VERSION }}
       - name: Install linters
-        run: |
-          python -m pip install --upgrade pip
-          pip install "." --group dev
+        run: uv sync --group dev
       - name: Run ruff
         if: success() || failure() # still run ruff if above checks fails
         run: |
-          ruff check
-          ruff format --check
+          uv run ruff check
+          uv run ruff format --check
       
       - name: Validate import rules with pylint
         if: (success() || failure()) && inputs.SHOULD_RUN_PYLINT
@@ -68,14 +66,12 @@ jobs:
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
         with:
           python-version: ${{ inputs.PYTHON_VERSION }}
       - name: Install linters
-        run: |
-          python -m pip install --upgrade pip
-          pip install "." --group dev
+        run: uv sync --group dev
       - name: Run sqlfluff on jinja templates
         run: |
-          sqlfluff lint
+          uv run sqlfluff lint
