@@ -50,3 +50,39 @@ jobs:
 
 Pylint linting also supports overriding `PYLINT_PATHS`, a space-separated string of paths to lint,
 and `PYLINT_PYTHONPATH`, to override the `PYTHONPATH` for pylint.
+
+## Unit Testing Template 
+
+The [unit testing template](./.github/workflows/unit-testing-template.yaml) can be used to execute
+unit tests implemented using pytest, uv, and a `test` dependency group. This template supports the
+following arguments:
+
+- `PYTHON_VERSIONS`: An array of the version of python to unit test against, like ["3.11"],
+["3.11", "3.12"].
+- `PROJECT_NAME`: The name of the project to generate coverage statistics for, like `cumulus_library`.
+- `THRESHOLD_ALL`: Minimum coverage for all python files, Default .98
+- `THRESHOLD_NEW`: Minimum coverage for new files in the Pull Request, Default 1
+- `THRESHOLD_MODIFIED`: Minimum coverage for modified files in the Pull Request, Default 1
+
+
+Calling repositories can reference this template using YAML similar to the following examples.
+
+```yaml
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  unit-test:
+    uses: smart-on-fhir/smart-actions/.github/workflows/unit-testing-template.yaml@main
+    permissions:
+      contents: read
+      pull-requests: write
+    with:
+      PYTHON_VERSIONS: '["3.11", "3.12"]'
+      PROJECT_NAME: cumulus_library
+```
+        

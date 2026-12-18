@@ -1,0 +1,92 @@
+name: Cumulus Unit Testing Template
+
+on:
+  workflow_call:
+    inputs:
+      PYTHON_VERSIONS:
+        description: A matrix / list of python versions to test, like ["3.11"] or ["3.11", "3.12"]
+        required: true
+        type: string
+      PROJECT_NAME:
+        required: true
+        type: string
+      THRESHOLD_ALL:
+        required: false
+        type: number
+        default: .98
+      THRESHOLD_NEW:
+        required: false
+        type: number
+        default: 1
+      THRESHOLD_MODIFIED:
+        required: false
+        type: number
+        default: 1
+
+jobs:
+  unit-test:
+    name: unit tests
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python-version: ${{ fromJSON(inputs.PYTHON_VERSIONS) }}
+
+    permissions:
+      contents: read
+      pull-requests: write  # for coverage action to add comments
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up uv with Python ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Test with pytest
+        run: |
+          uv run pytest --cov=${{ inputs.PROJECT_NAME }} --cov-report=xml
+
+      - name: Log missing coverage
+        run: |
+          if ! uv run coverage report --fail-under=100 > /dev/null; then
+            uv run coverage report -m --skip-covered
+            uv run coverage report -m --skip-covered --format=markdown > missing-coverage.md
+          fi
+
+      - name: Check coverage report
+        if: github.event_name == 'pull_request'
+        uses: orgoro/coverage@v3.3.1
+        with:
+          coverageFile: coverage.xml
+          token: ${{ secrets.GITHUB_TOKEN }}
+          thresholdAll: ${{ inputs.THRESHOLD_ALL }}
+          thresholdNew: ${{ inputs.THRESHOLD_NEW }}
+          thresholdModified: ${{ inputs.THRESHOLD_MODIFIED }}
+
+      - name: Add missing coverage to PR comment
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && hashFiles('missing-coverage.md') != '' }}
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require('fs');
+            const table = fs.readFileSync('missing-coverage.md', 'utf8');
+            const marker = '<!-- missing-coverage -->';
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              ...context.repo,
+              issue_number: context.issue.number,
+            });
+            const comment = comments.find(c => c.body?.startsWith('# ☂️ Code Coverage'));
+            if (comment) {
+              const base = comment.body.split(marker)[0].trimEnd();
+              const body = `${base}\n\n${marker}\n<details><summary>Missing lines</summary>\n\n${table}\n</details>`;
+              await github.rest.issues.updateComment({
+                ...context.repo,
+                comment_id: comment.id,
+                body,
+              });
+            }
