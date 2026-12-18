@@ -31,10 +31,6 @@ jobs:
       matrix:
         python-version: ${{ fromJSON(inputs.PYTHON_VERSIONS) }}
 
-    permissions:
-      contents: read
-      pull-requests: write  # for coverage action to add comments
-
     steps:
       - uses: actions/checkout@v7
 
