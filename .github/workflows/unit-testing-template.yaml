@@ -70,7 +70,7 @@ jobs:
           script: |
             const fs = require('fs');
             const table = fs.readFileSync('missing-coverage.md', 'utf8');
-            const marker = '<!-- missing-coverage -->';
+            const marker = '## Missing Coverage';
 
             const comments = await github.paginate(github.rest.issues.listComments, {
               ...context.repo,
@@ -79,7 +79,7 @@ jobs:
             const comment = comments.find(c => c.body?.startsWith('# ☂️ Code Coverage'));
             if (comment) {
               const base = comment.body.split(marker)[0].trimEnd();
-              const body = `${base}\n\n${marker}\n<details><summary>Missing lines</summary>\n\n${table}\n</details>`;
+              const body = `${base}\n\n${marker}\n${table}\n`;
               await github.rest.issues.updateComment({
                 ...context.repo,
                 comment_id: comment.id,
