@@ -29,11 +29,15 @@ on:
         required: false
         type: string
         default: ''
+      RUNNER:
+        required: false
+        type: string
+        default: 'ubuntu-24.04-arm'
 
 jobs:
   python-lint:
     if: inputs.SHOULD_LINT_PYTHON
-    runs-on: ubuntu-24.04-arm
+    runs-on: ${{ inputs.RUNNER }}
     steps:
       - uses: actions/checkout@v7
       - name: Set up uv
@@ -63,7 +67,7 @@ jobs:
 
   sql-lint:
     if: inputs.SHOULD_LINT_SQL
-    runs-on: ubuntu-24.04-arm
+    runs-on: ${{ inputs.RUNNER }}
     steps:
       - uses: actions/checkout@v7
       - name: Set up uv

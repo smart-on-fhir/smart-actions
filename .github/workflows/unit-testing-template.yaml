@@ -7,6 +7,11 @@ on:
         description: A matrix / list of python versions to test, like ["3.11"] or ["3.11", "3.12"]
         required: true
         type: string
+      SUBMODULES_FLAG:
+        description: The flag to pass to submodule checkout. false, true (top-level), or recursive are supported.
+        required: false
+        type: string
+        default: 'false'
       PROJECT_NAME:
         required: true
         type: string
@@ -22,17 +27,27 @@ on:
         required: false
         type: number
         default: 1
+      USE_XDIST:
+        required: false
+        type: boolean
+        default: false
+      RUNNER:
+        required: false
+        type: string
+        default: 'ubuntu-24.04-arm'
 
 jobs:
   unit-test:
     name: unit tests
-    runs-on: ubuntu-24.04
+    runs-on: ${{ inputs.RUNNER }}
     strategy:
       matrix:
         python-version: ${{ fromJSON(inputs.PYTHON_VERSIONS) }}
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: ${{ inputs.SUBMODULES_FLAG }}
 
       - name: Set up uv with Python ${{ matrix.python-version }}
         uses: astral-sh/setup-uv@v7
@@ -44,7 +59,7 @@ jobs:
 
       - name: Test with pytest
         run: |
-          uv run pytest --cov=${{ inputs.PROJECT_NAME }} --cov-report=xml
+          uv run pytest ${{ inputs.USE_XDIST && '-n auto' || '' }} --cov=${{ inputs.PROJECT_NAME }} --cov-report=xml
 
       - name: Log missing coverage
         run: |
