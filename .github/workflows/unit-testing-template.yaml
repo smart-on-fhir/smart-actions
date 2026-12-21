@@ -27,6 +27,10 @@ on:
         required: false
         type: number
         default: 1
+      USE_XDIST:
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   unit-test:
@@ -51,7 +55,7 @@ jobs:
 
       - name: Test with pytest
         run: |
-          uv run pytest --cov=${{ inputs.PROJECT_NAME }} --cov-report=xml
+          uv run pytest ${{ inputs.USE_XDIST && '-n auto' || '' }} --cov=${{ inputs.PROJECT_NAME }} --cov-report=xml
 
       - name: Log missing coverage
         run: |
