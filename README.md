@@ -49,7 +49,8 @@ jobs:
 ```
 
 Pylint linting also supports overriding `PYLINT_PATHS`, a space-separated string of paths to lint,
-and `PYLINT_PYTHONPATH`, to override the `PYTHONPATH` for pylint.
+`PYLINT_PYTHONPATH`, to override the `PYTHONPATH` for pylint, and `RUNNER` to override the
+runner used in the job.
 
 ## Unit Testing Template 
 
@@ -63,6 +64,8 @@ following arguments:
 - `THRESHOLD_ALL`: Minimum coverage for all python files, Default .98
 - `THRESHOLD_NEW`: Minimum coverage for new files in the Pull Request, Default 1
 - `THRESHOLD_MODIFIED`: Minimum coverage for modified files in the Pull Request, Default 1
+- `USE_XDIST`: Set to `true` to use `pytest-xdist` with `-n auto`.
+- `RUNNER`: The runner for the job. Defaults to `ubuntu-24.0.4-arm`.
 
 
 Calling repositories can reference this template using YAML similar to the following examples.
