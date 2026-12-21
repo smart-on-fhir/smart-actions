@@ -7,6 +7,11 @@ on:
         description: A matrix / list of python versions to test, like ["3.11"] or ["3.11", "3.12"]
         required: true
         type: string
+      SUBMODULES_FLAG:
+        description: The flag to pass to submodule checkout. false, true (top-level), or recursive are supported.
+        required: false
+        type: string
+        default: 'false'
       PROJECT_NAME:
         required: true
         type: string
@@ -33,6 +38,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: ${{ inputs.SUBMODULES_FLAG }}
 
       - name: Set up uv with Python ${{ matrix.python-version }}
         uses: astral-sh/setup-uv@v7

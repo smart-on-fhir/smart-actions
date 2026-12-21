@@ -54,7 +54,7 @@ and `PYLINT_PYTHONPATH`, to override the `PYTHONPATH` for pylint.
 ## Unit Testing Template 
 
 The [unit testing template](./.github/workflows/unit-testing-template.yaml) can be used to execute
-unit tests implemented using pytest, uv, and a `test` dependency group. This template supports the
+unit tests implemented using pytest, uv, and a `dev` dependency group. This template supports the
 following arguments:
 
 - `PYTHON_VERSIONS`: An array of the version of python to unit test against, like ["3.11"],
